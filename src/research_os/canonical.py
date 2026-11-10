@@ -8,6 +8,7 @@ same few ideas. Collapsing them is a de-biasing step, not housekeeping
 from __future__ import annotations
 
 import hashlib
+import html
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -29,6 +30,18 @@ _ARXIV_PATH = re.compile(
     r"^/(?:abs|pdf)/((?:\d{4}\.\d{4,5})|(?:[a-z\-]+(?:\.[A-Za-z]{2})?/\d{7}))"
     r"(?:v\d+)?(?:\.pdf)?$"
 )
+
+
+# Tag-shaped markup only (<b>, </strong>, <br/>). A bare "<" in prose such as
+# "latency < 5 ms" is not a tag and is left alone.
+_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
+
+
+def clean_text(s: str) -> str:
+    """Plain text from a search snippet or title: unescape entities, drop
+    markup, collapse whitespace. Search APIs return highlighted HTML
+    (<strong>, &#x27;); a brief must never show it."""
+    return _WS.sub(" ", _TAG.sub("", html.unescape(s or ""))).strip()
 
 
 def canonical_url(url: str) -> str:
@@ -85,6 +98,8 @@ def snippet_hash(snippet: str) -> str:
 
 def enrich(results: list[Result]) -> list[Result]:
     for r in results:
+        r.title = clean_text(r.title)
+        r.snippet = clean_text(r.snippet)
         r.canonical_url = canonical_url(r.url)
         r.domain = domain_of(r.canonical_url)
         r.content_hash = content_hash(r.title, r.snippet)

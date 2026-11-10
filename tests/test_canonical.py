@@ -59,3 +59,29 @@ def test_arxiv_old_style_ids_and_non_paper_paths():
     # distinct papers stay distinct
     assert canonical_url("https://arxiv.org/abs/2401.10102") != \
         canonical_url("https://arxiv.org/abs/2401.10101")
+
+
+from research_os.canonical import clean_text, enrich
+
+
+def test_clean_text_strips_tags_and_unescapes_entities():
+    raw = "<strong>Core</strong> replaces Enterprise&#x27;s edition &amp; more"
+    assert clean_text(raw) == "Core replaces Enterprise's edition & more"
+
+
+def test_clean_text_leaves_plain_comparisons_alone():
+    assert clean_text("latency < 5 ms and > 2 ms") == "latency < 5 ms and > 2 ms"
+
+
+def test_clean_text_collapses_whitespace_and_handles_empty():
+    assert clean_text("  a \n\t b  ") == "a b"
+    assert clean_text("") == ""
+
+
+def test_enrich_cleans_title_and_snippet_before_hashing():
+    a = Result(title="Plan <b>pricing</b>", url="https://x.com/a",
+               snippet="It&#x27;s <strong>new</strong>")
+    b = Result(title="Plan pricing", url="https://x.com/b", snippet="It's new")
+    enrich([a, b])
+    assert a.title == "Plan pricing" and a.snippet == "It's new"
+    assert a.content_hash == b.content_hash

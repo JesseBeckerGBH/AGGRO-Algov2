@@ -76,3 +76,24 @@ def test_llm_brief_gets_mechanical_sources_even_if_model_cites_nothing(monkeypat
     assert "## Sources" in body
     assert "https://arxiv.org/abs/1" in body
     assert "https://reddit.com/r/tennis/a" in body
+
+
+def test_brief_has_no_raw_html_or_entities(tmp_path, monkeypatch):
+    """Search snippets arrive with markup; a brief must never show it."""
+    from research_os import pipeline
+    from research_os.connectors.fixture import FixtureConnector
+
+    corpus = [{
+        "title": "Return games <b>explained</b>",
+        "url": "https://arxiv.org/abs/2401.10101",
+        "snippet": "<strong>Return games</strong> won, it&#x27;s predictive for tennis "
+                   "match outcome &amp; serve",
+    }]
+    c = FixtureConnector(corpus)
+    c.name = "conn"
+    monkeypatch.setattr(pipeline, "get_connectors", lambda spec: [c])
+    mission = load_mission(MISSION_FILE)
+    body = run_mission(mission, connector="conn", db_path=tmp_path / "m.sqlite").briefing.body
+    assert not re.search(r"</?[a-zA-Z][^>]*>", body), "raw HTML tag in brief"
+    assert not re.search(r"&#?\w+;", body), "raw HTML entity in brief"
+    assert "it's predictive for tennis match outcome & serve" in body
