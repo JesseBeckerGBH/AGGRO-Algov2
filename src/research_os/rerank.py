@@ -16,12 +16,55 @@ displacing a merely-relevant primary source.
 
 from __future__ import annotations
 
+import os
+import re
+from urllib.parse import urlparse
+
 from .config import class_weight, source_classes
 from .models import Mission, Result
 
 _PENALTY_FLOOR = 0.05
 _BONUS_CAP = 1.40
 _NAMED_AUTHOR_CLASSES = {"named_expert", "high_trust_secondary"}
+_BOILERPLATE_PATH = re.compile(
+    r"/(about|about-us|company|our-story|history|careers|jobs|press|investors|team|contact)(/|$)"
+    r"|the-history-of|/news/stories/the-history"
+)
+_BOILERPLATE_FACTOR = 0.30
+
+
+def _domain_cap() -> int:
+    """Max results per domain ahead of everything else. 0 disables."""
+    try:
+        return max(0, int(os.environ.get("AGGRO_DOMAIN_CAP", "2")))
+    except ValueError:
+        return 2
+
+
+def _is_boilerplate(result: Result) -> bool:
+    return bool(_BOILERPLATE_PATH.search(urlparse(result.url or "").path.lower()))
+
+
+def _diversify(ordered: list[Result], cap: int) -> list[Result]:
+    """Stable pass: results beyond `cap` per domain move behind every result
+    that is within its domain's cap. Without it, one vendor's own pages fill
+    the whole primary bucket and the brief reads as that vendor's marketing."""
+    if not cap:
+        return ordered
+    counts: dict[str, int] = {}
+    keep: list[Result] = []
+    overflow: list[Result] = []
+    for r in ordered:
+        n = counts.get(r.domain, 0)
+        counts[r.domain] = n + 1
+        if n >= cap:
+            r.rerank_notes.append(f"domain_cap({cap}): moved behind other domains")
+            overflow.append(r)
+        else:
+            keep.append(r)
+    return keep + overflow
+
+
 _STOP = {"one", "plus", "the", "and", "for", "via", "new"}
 
 
@@ -98,6 +141,8 @@ def _penalties(result: Result, domain_seen_count: int, near_dup: bool) -> dict[s
         out["near_duplicate_content"] = float(
             cfg.get("near_duplicate_content", {}).get("factor", 0.25)
         )
+    if _is_boilerplate(result):
+        out["boilerplate_page"] = _BOILERPLATE_FACTOR
     if result.seen_before:
         out["already_seen"] = float(cfg.get("already_seen", {}).get("factor", 0.30))
     if result.source_class in _NAMED_AUTHOR_CLASSES and result.class_signal in (
@@ -187,4 +232,5 @@ def rerank(results: list[Result], mission: Mission, overlay: dict | None = None)
         r.rerank_notes = notes
 
     # class bucket first, then score within the bucket
-    return sorted(results, key=lambda x: (_class_rank(x.source_class), -x.final_score))
+    ordered = sorted(results, key=lambda x: (_class_rank(x.source_class), -x.final_score))
+    return _diversify(ordered, _domain_cap())

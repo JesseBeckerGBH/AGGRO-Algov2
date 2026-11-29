@@ -96,13 +96,13 @@ First live batch (2026-11-29, 5 CI missions x 2 cycles, Brave + Gemini, ~80 Brav
 10/10 runs exited 0, no LLM fallbacks, every brief had all links in `## Sources`, memory worked
 (novelty 100% -> 0% on the repeat). Open findings from it:
 
-- **Domain concentration.** Top-6 for the Salesforce mission was six salesforce.com pages
-  (including "History of Salesforce" and "Our story") because the class-bucket sort puts every
-  first-party primary page ahead of everything else and the `domain_repetition` penalty cannot
-  reorder across buckets. The system's own `novelty_failure: repeat_domain_dominance` flagged it.
-  Decision needed: a per-domain cap in the surfaced set and/or a relevance floor inside a bucket.
-- **LLM briefs cite inline as `(domain, class)` without a link.** Links exist only in the
-  mechanical `## Sources` list. Inline links would make each claim one click from its source.
+- **Domain concentration (fixed in 3c).** Top-6 for the Salesforce mission was six salesforce.com
+  pages. Now: results beyond `AGGRO_DOMAIN_CAP` (default 2, 0 disables) per domain move behind every
+  result within its cap (overflow is kept as fallback when few domains exist), and
+  about/history/careers/press-style pages take a 0.30 `boilerplate_page` penalty.
+- **LLM briefs cited without links (fixed in 3c).** `(domain, class)` and backticked
+  `domain, class` tags are now rewritten to links to the best surfaced result for that domain.
+  The class-label enforcer previously missed the backticked form entirely; it now covers it.
 - **Reruns collapse to a two-sentence "nothing new" brief** (by prompt design) for 3 of 5
   missions. Fine for monitoring; a buyer may expect a standing summary too.
 - **One run took 94 s vs ~20 s typical** (mural-vs-miro, cycle 1). Per-stage timing and Brave

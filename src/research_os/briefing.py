@@ -234,6 +234,8 @@ def _result_block(results: list[Result]) -> str:
 
 
 _CLASS_TAG = re.compile(r"\(([a-z0-9][\w.-]*\.[a-z]{2,})\s*,\s*([a-zA-Z_ ]+)\)")
+# the model often writes the tag as (`domain, class`) or `domain, class`
+_TICK_TAG = re.compile(r"`([a-z0-9][\w.-]*\.[a-z]{2,})\s*,\s*([a-zA-Z_ ]+?)\s*`")
 
 
 def _enforce_class_labels(body: str, known: dict[str, str]) -> str:
@@ -250,7 +252,30 @@ def _enforce_class_labels(body: str, known: dict[str, str]) -> str:
             return m.group(0)
         return f"({domain}, {actual})"
 
-    return _CLASS_TAG.sub(fix, body)
+    def fix_tick(m: re.Match) -> str:
+        domain, claimed = m.group(1), m.group(2).strip()
+        actual = known.get(domain)
+        if actual is None or claimed.replace(" ", "_") == actual:
+            return m.group(0)
+        return f"`{domain}, {actual}`"
+
+    return _TICK_TAG.sub(fix_tick, _CLASS_TAG.sub(fix, body))
+
+
+def _link_citations(body: str, urls: dict[str, str]) -> str:
+    """Turn '(domain, class)' / '`domain, class`' tags into links to the best
+    surfaced result for that domain, so every claim is one click from its
+    source. Deterministic: the model is never trusted to emit URLs."""
+
+    def paren(m: re.Match) -> str:
+        d, c = m.group(1), m.group(2).strip()
+        return f"([{d}]({urls[d]}), {c})" if d in urls else m.group(0)
+
+    def tick(m: re.Match) -> str:
+        d, c = m.group(1), m.group(2).strip()
+        return f"[{d}]({urls[d]}), {c}" if d in urls else m.group(0)
+
+    return _TICK_TAG.sub(tick, _CLASS_TAG.sub(paren, body))
 
 
 def synthesize(
@@ -304,6 +329,10 @@ def synthesize(
     # Enforce, don't just request: the class label shown to the reader must
     # match the system's own record, even if the model relabeled it.
     body = _enforce_class_labels(body, {r.domain: r.source_class for r in reranked})
+    first_url: dict[str, str] = {}
+    for r in surfaced + disconfirming:
+        first_url.setdefault(r.domain, _link(r))
+    body = _link_citations(body, first_url)
     body += "\n\n" + _sources_section(surfaced + disconfirming)
 
     footer = (
