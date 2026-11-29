@@ -81,3 +81,31 @@ regenerate with `$env:UPDATE_GOLDEN="1"; pytest tests/test_ci_missions.py tests/
 and review the diff line by line. Never regenerate just to get green.
 
 Fixtures are test data. Briefs built from them must never be shown as market intelligence.
+
+## Batch runner and live findings
+
+```powershell
+.\.venv\Scripts\python.exe -m research_os.runner --missions missions\hubspot-vs-salesforce.yaml missions\mural-vs-miro.yaml `
+  --connector brave --brief auto --cycles 2 --out-dir C:\Users\Admin\aggro-soak
+```
+
+Writes one JSON line per run to `<out-dir>/runs.jsonl` and every brief to `<out-dir>/briefs/`;
+exits non-zero if any run failed. It uses its own memory DB and telemetry dir under `--out-dir`.
+
+First live batch (2026-11-29, 5 CI missions x 2 cycles, Brave + Gemini, ~80 Brave calls):
+10/10 runs exited 0, no LLM fallbacks, every brief had all links in `## Sources`, memory worked
+(novelty 100% -> 0% on the repeat). Open findings from it:
+
+- **Domain concentration.** Top-6 for the Salesforce mission was six salesforce.com pages
+  (including "History of Salesforce" and "Our story") because the class-bucket sort puts every
+  first-party primary page ahead of everything else and the `domain_repetition` penalty cannot
+  reorder across buckets. The system's own `novelty_failure: repeat_domain_dominance` flagged it.
+  Decision needed: a per-domain cap in the surfaced set and/or a relevance floor inside a bucket.
+- **LLM briefs cite inline as `(domain, class)` without a link.** Links exist only in the
+  mechanical `## Sources` list. Inline links would make each claim one click from its source.
+- **Reruns collapse to a two-sentence "nothing new" brief** (by prompt design) for 3 of 5
+  missions. Fine for monitoring; a buyer may expect a standing summary too.
+- **One run took 94 s vs ~20 s typical** (mural-vs-miro, cycle 1). Per-stage timing and Brave
+  retry counts are not recorded, so the cause is unknown.
+- **Self-annealing proposals queue for approval** (one `query_family_regeneration` appeared on
+  the second cycle) and nothing consumes them in an unattended run.
