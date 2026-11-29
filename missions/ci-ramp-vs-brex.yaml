@@ -1,0 +1,19 @@
+mission:
+  id: ci-ramp-vs-brex
+  objective: >
+    Track Ramp's 2026 push up-market into bill pay, procurement, treasury
+    and "Ramp for Agents," and Brex's partner-led counter, and the
+    competitive implications for Brex
+  success_condition: >
+    Confirm current Ramp and Brex pricing/tiering and AI positioning, and
+    identify the total-cost-of-ownership and lock-in angles each uses
+    against the other
+  target_classes: [primary, high_trust_secondary]
+  date_sensitivity: month
+  novelty_requirement: high
+  vocabulary_seed:
+    - ramp pricing 2026
+    - ramp vs brex
+    - brex enterprise positioning
+    - ramp for agents
+  excluded_domains: []
