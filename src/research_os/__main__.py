@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import sqlite3
 import sys
 from datetime import datetime, timezone
 
@@ -51,6 +52,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
     except ValueError as e:  # unknown connector name, etc.
         print(f"error: {e}", file=sys.stderr)
         return 2
+    except sqlite3.DatabaseError as e:  # corrupt / unreadable / locked memory file
+        print(f"error: memory database problem ({args.db}): {e}", file=sys.stderr)
+        return 4
     print(out.briefing.body)
     print()
 
@@ -213,7 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
                      help="skip the Stage 7 self-annealing cycle this run")
     run.add_argument("--strict", action="store_true",
                      help="exit 3 when nothing was retrieved or surfaced (for schedulers); "
-                          "other codes: 2 = bad input/LLM/connector config")
+                          "other codes: 2 = bad input/LLM/connector config, 4 = memory database unusable")
     run.set_defaults(func=_cmd_run)
 
     voc = sub.add_parser("vocab", help="review / promote harvested vocabulary")

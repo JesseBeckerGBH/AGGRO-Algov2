@@ -165,10 +165,29 @@ _VOCAB_STOP_PHRASES = {
 class Memory:
     def __init__(self, path: str | Path = "research-memory.sqlite"):
         self.path = str(path)
-        self.conn = sqlite3.connect(self.path)
+        # Overlapping runs (scheduler + manual, or two API jobs) share one file:
+        # wait for locks instead of failing, and let readers coexist with a writer.
+        self.conn = sqlite3.connect(self.path, timeout=30)
+        self.conn.execute("PRAGMA busy_timeout = 30000")
         self.conn.row_factory = sqlite3.Row
-        self.conn.executescript(_SCHEMA)
-        self.conn.commit()
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        """Switch to WAL and create tables. On a brand-new file many connections can
+        race here, and SQLite reports 'database is locked' for the journal-mode
+        switch without honouring busy_timeout, so retry briefly."""
+        import time
+
+        for attempt in range(60):
+            try:
+                self.conn.execute("PRAGMA journal_mode = WAL")
+                self.conn.executescript(_SCHEMA)
+                self.conn.commit()
+                return
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc).lower() or attempt == 59:
+                    raise
+                time.sleep(0.05 + 0.02 * attempt)
 
     def close(self) -> None:
         self.conn.close()
@@ -181,19 +200,14 @@ class Memory:
 
     # -- mission -----------------------------------------------------------
     def upsert_mission(self, m: Mission, now: str) -> None:
-        cur = self.conn.execute(
-            "SELECT mission_id FROM missions WHERE mission_id = ?", (m.id,)
+        # single atomic statement: SELECT-then-INSERT raced when two runs of the
+        # same mission overlapped (UNIQUE constraint failed: missions.mission_id)
+        self.conn.execute(
+            "INSERT INTO missions (mission_id, objective, success_condition, "
+            "novelty_requirement, first_run_at, last_run_at) VALUES (?,?,?,?,?,?) "
+            "ON CONFLICT(mission_id) DO UPDATE SET last_run_at = excluded.last_run_at",
+            (m.id, m.objective, m.success_condition, m.novelty_requirement, now, now),
         )
-        if cur.fetchone():
-            self.conn.execute(
-                "UPDATE missions SET last_run_at = ? WHERE mission_id = ?", (now, m.id)
-            )
-        else:
-            self.conn.execute(
-                "INSERT INTO missions (mission_id, objective, success_condition, "
-                "novelty_requirement, first_run_at, last_run_at) VALUES (?,?,?,?,?,?)",
-                (m.id, m.objective, m.success_condition, m.novelty_requirement, now, now),
-            )
         self.conn.commit()
 
     # -- novelty ---------------------------------------------------------
@@ -277,21 +291,20 @@ class Memory:
 
         new_candidates: list[str] = []
         for term, sources in ranked:
-            row = self.conn.execute(
-                "SELECT status, distinct_sources FROM promoted_vocab "
-                "WHERE mission_id = ? AND term = ?", (mission_id, term),
-            ).fetchone()
-            if row is None:
-                self.conn.execute(
-                    "INSERT INTO promoted_vocab (mission_id, term, distinct_sources, "
-                    "status, first_seen) VALUES (?,?,?,'candidate',?)",
-                    (mission_id, term, len(sources), now),
-                )
+            # atomic insert-if-absent: SELECT-then-INSERT raced between overlapping runs
+            cur = self.conn.execute(
+                "INSERT INTO promoted_vocab (mission_id, term, distinct_sources, "
+                "status, first_seen) VALUES (?,?,?,'candidate',?) "
+                "ON CONFLICT(mission_id, term) DO NOTHING",
+                (mission_id, term, len(sources), now),
+            )
+            if cur.rowcount == 1:
                 new_candidates.append(term)
-            elif row["status"] == "candidate":
+            else:
                 self.conn.execute(
                     "UPDATE promoted_vocab SET distinct_sources = MAX(distinct_sources, ?) "
-                    "WHERE mission_id = ? AND term = ?", (len(sources), mission_id, term),
+                    "WHERE mission_id = ? AND term = ? AND status = 'candidate'",
+                    (len(sources), mission_id, term),
                 )
         self.conn.commit()
         return new_candidates

@@ -22,11 +22,25 @@ _ENDPOINT = "https://api.search.brave.com/res/v1/web/search"
 class BraveConnector:
     name = "brave"
 
-    def __init__(self, *, max_retries: int = 3, backoff: float = 1.5):
+    def __init__(self, *, max_retries: int = 3, backoff: float = 1.5,
+                 min_interval: float | None = None):
         load_dotenv()
         self.api_key = os.environ.get("BRAVE_SEARCH_API_KEY", "")
         self.max_retries = max_retries
         self.backoff = backoff
+        # Brave's free tier allows ~1 request/second; a run fires 8 queries back to back.
+        # BRAVE_MIN_INTERVAL=0 disables (paid plans).
+        if min_interval is None:
+            min_interval = float(os.environ.get("BRAVE_MIN_INTERVAL", "1.05"))
+        self.min_interval = min_interval
+        self._last_request: float | None = None
+
+    def _throttle(self) -> None:
+        if self._last_request is not None and self.min_interval > 0:
+            wait = self.min_interval - (time.monotonic() - self._last_request)
+            if wait > 0:
+                time.sleep(wait)
+        self._last_request = time.monotonic()
 
     def search(self, query: str, *, limit: int = 10) -> list[Result]:
         if not self.api_key:
@@ -66,6 +80,7 @@ class BraveConnector:
     def _get_with_retry(self, req: urllib.request.Request) -> dict:
         last: Exception | None = None
         for attempt in range(1, self.max_retries + 1):
+            self._throttle()
             try:
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     return json.loads(resp.read().decode("utf-8"))

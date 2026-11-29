@@ -38,3 +38,9 @@ telemetry/*.jsonl
 # Build artifacts
 dist/
 build/
+
+# SQLite WAL side files
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm

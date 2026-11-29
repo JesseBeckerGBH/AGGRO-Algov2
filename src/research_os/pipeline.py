@@ -157,19 +157,27 @@ def run_mission(
         mode = brief_mode
         if mode == "auto":
             mode = "llm" if llm.available_provider() else "render"
+        common = dict(
+            top=top, retrieved=retrieved, generated_at=now, word_target=word_target,
+            adaptation_note=adapt_note, pending_note=pending_note,
+            disconfirming_share=d_share,
+        )
+        brief = None
+        llm_degraded = False
         if mode == "llm":
-            brief = briefing_mod.synthesize(
-                mission, ordered, top=top, retrieved=retrieved, generated_at=now,
-                provider=llm_provider, model=llm_model,
-                word_target=word_target, adaptation_note=adapt_note,
-                pending_note=pending_note, disconfirming_share=d_share,
-            )
-        else:
-            brief = briefing_mod.render(
-                mission, ordered, top=top, retrieved=retrieved, generated_at=now,
-                word_target=word_target, adaptation_note=adapt_note,
-                pending_note=pending_note, disconfirming_share=d_share,
-            )
+            try:
+                brief = briefing_mod.synthesize(
+                    mission, ordered, provider=llm_provider, model=llm_model, **common
+                )
+            except llm.LLMError:
+                if brief_mode != "auto":
+                    raise  # an explicit --brief llm must fail loudly
+                llm_degraded = True  # auto: an unattended run still gets a brief
+        if brief is None:
+            brief = briefing_mod.render(mission, ordered, **common)
+            if llm_degraded:
+                brief.body += ("\n\n_LLM synthesis was unavailable for this run; "
+                               "this is the deterministic brief._")
 
         # persist the deduped+scored set and the briefing
         by_qid: dict[int, list[Result]] = {}

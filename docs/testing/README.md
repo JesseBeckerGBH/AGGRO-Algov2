@@ -29,6 +29,7 @@ databases to a temp dir, and a session guard fails the run if anything touches t
 | 0 | Ran (without `--strict`, this includes "nothing surfaced") |
 | 2 | Bad input: unknown connector, unreadable mission, missing LLM key |
 | 3 | `--strict` only: nothing retrieved or nothing surfaced. Use this in schedulers. |
+| 4 | The memory database is corrupt, unreadable or unwritable |
 
 `drift` exits 1 when a drift threshold is breached.
 
