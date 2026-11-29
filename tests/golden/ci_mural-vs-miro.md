@@ -6,9 +6,9 @@ Track Miro's 2026 enterprise license repackaging (tier renames and entitlement c
 
 - **[FIXTURE] Miro announces enterprise license repackaging** — [miro.com](https://miro.com/news/pricing-update) (primary). Fixture announcement describing the enterprise license repackaging and what it means for Mural and other competitors; pricing details are illustrative.
 - **[FIXTURE] Miro plans and pricing** — [miro.com](https://miro.com/pricing) (primary). Fictional list pricing for Miro plans, including packaging tiers and add-on pricing, written for the test scenario.
-- **[FIXTURE] Pricing terms & renewal FAQ** — [help.miro.com](https://help.miro.com/help/pricing-terms) (primary). Existing customers keep current pricing until renewal. Renewal pricing follows the new packaging.
 - **[FIXTURE] Miro enterprise license repackaging, analysts say** — [reuters.com](https://reuters.com/technology/fixture-miro-pricing) (high_trust_secondary). Wire-style summary of the enterprise license repackaging and analyst views on competitive implications for Mural; pricing figures are illustrative.
 - **[FIXTURE] Mural vs Miro: which costs less?** — [mural.co](https://mural.co/compare/mural-vs-miro) (aggregator). Vendor marketing page comparing total cost of ownership of Mural and Miro; claims favorable pricing.
+- **[FIXTURE] Miro - encyclopedia entry** — [en.wikipedia.org](https://en.wikipedia.org/wiki/Miro) (aggregator). Background on Miro products; detailed pricing history is only summarized.
 
 ## What contradicts it
 

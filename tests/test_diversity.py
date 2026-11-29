@@ -69,3 +69,16 @@ def test_unknown_domain_tag_left_alone():
 def test_backtick_class_label_is_enforced():
     out = _enforce_class_labels("x (`salesforceben.com, primary`)", {"salesforceben.com": "aggregator"})
     assert "salesforceben.com, aggregator" in out
+
+
+def test_subdomains_of_one_publisher_share_the_cap(monkeypatch):
+    monkeypatch.delenv("AGGRO_DOMAIN_CAP", raising=False)
+    rs = [_r("help.miro.com", "a", 1), _r("community.miro.com", "b", 2), _r("miro.com", "c", 3),
+          _r("miro.com", "d", 4), _r("g2.com", "e", 5, "aggregator"), _r("capterra.com", "f", 6, "aggregator")]
+    top4 = rerank.rerank(rs, MISSION)[:4]
+    assert sum(1 for r in top4 if r.domain.endswith("miro.com")) <= 2
+
+
+def test_root_domain_handles_two_part_tlds():
+    assert rerank._root_domain("www.bbc.co.uk") == "bbc.co.uk"
+    assert rerank._root_domain("help.miro.com") == "miro.com"

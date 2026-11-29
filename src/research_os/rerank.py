@@ -45,18 +45,34 @@ def _is_boilerplate(result: Result) -> bool:
     return bool(_BOILERPLATE_PATH.search(urlparse(result.url or "").path.lower()))
 
 
+def _root_domain(domain: str) -> str:
+    """Registrable-ish domain: help.miro.com and miro.com are one publisher."""
+    parts = (domain or "").lower().split(".")
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in {"co", "com", "org", "net", "gov", "ac"}:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:]) if len(parts) >= 2 else (domain or "")
+
+
 def _diversify(ordered: list[Result], cap: int) -> list[Result]:
     """Stable pass: results beyond `cap` per domain move behind every result
     that is within its domain's cap. Without it, one vendor's own pages fill
     the whole primary bucket and the brief reads as that vendor's marketing."""
     if not cap:
         return ordered
+    from .briefing import _is_contradicting  # lazy: avoid an import cycle
+
     counts: dict[str, int] = {}
     keep: list[Result] = []
     overflow: list[Result] = []
     for r in ordered:
-        n = counts.get(r.domain, 0)
-        counts[r.domain] = n + 1
+        if _is_contradicting(r):
+            # disconfirming evidence is the anti-rut mechanism: never push it
+            # down for being the vendor's third page
+            keep.append(r)
+            continue
+        root = _root_domain(r.domain)
+        n = counts.get(root, 0)
+        counts[root] = n + 1
         if n >= cap:
             r.rerank_notes.append(f"domain_cap({cap}): moved behind other domains")
             overflow.append(r)

@@ -6,9 +6,9 @@ Track Mailchimp's free-tier and contact-based pricing changes and their competit
 
 - **[FIXTURE] Mailchimp announces free-tier and contact-based pricing changes** — [mailchimp.com](https://mailchimp.com/news/pricing-update) (primary). Fixture announcement describing the free-tier and contact-based pricing changes and what it means for Klaviyo and other competitors; pricing details are illustrative.
 - **[FIXTURE] Mailchimp plans and pricing** — [mailchimp.com](https://mailchimp.com/pricing) (primary). Fictional list pricing for Mailchimp plans, including packaging tiers and add-on pricing, written for the test scenario.
-- **[FIXTURE] Pricing terms & renewal FAQ** — [help.mailchimp.com](https://help.mailchimp.com/help/pricing-terms) (primary). Existing customers keep current pricing until renewal. Renewal pricing follows the new packaging.
 - **[FIXTURE] Mailchimp free-tier and contact-based pricing changes, analysts say** — [reuters.com](https://reuters.com/technology/fixture-mailchimp-pricing) (high_trust_secondary). Wire-style summary of the free-tier and contact-based pricing changes and analyst views on competitive implications for Klaviyo; pricing figures are illustrative.
 - **[FIXTURE] Klaviyo vs Mailchimp: which costs less?** — [klaviyo.com](https://klaviyo.com/compare/klaviyo-vs-mailchimp) (aggregator). Vendor marketing page comparing total cost of ownership of Klaviyo and Mailchimp; claims favorable pricing.
+- **[FIXTURE] Mailchimp - encyclopedia entry** — [en.wikipedia.org](https://en.wikipedia.org/wiki/Mailchimp) (aggregator). Background on Mailchimp products; detailed pricing history is only summarized.
 
 ## What contradicts it
 

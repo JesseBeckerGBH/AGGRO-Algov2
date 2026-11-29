@@ -74,7 +74,10 @@ def test_offline_run_surfaces_a_brief_led_by_a_strong_source(case):
 
 def test_class_buckets_never_interleave(case):
     _, _, out = case
-    ranks = [_class_rank(r.source_class) for r in out.reranked]
+    # the per-domain cap deliberately moves a publisher's extra pages behind
+    # other domains; the strict class order holds for everything within its cap
+    within = [r for r in out.reranked if not any("domain_cap" in n for n in r.rerank_notes)]
+    ranks = [_class_rank(r.source_class) for r in within]
     assert ranks == sorted(ranks), "a lower class outranked a higher one"
 
 
