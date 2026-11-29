@@ -1,0 +1,86 @@
+[
+  {
+    "_role": "aggregator_wiki",
+    "_synthetic": true,
+    "url": "https://en.wikipedia.org/wiki/Ramp",
+    "title": "[FIXTURE] Ramp - encyclopedia entry",
+    "snippet": "Background on Ramp products; detailed pricing history is only summarized."
+  },
+  {
+    "_role": "aggregator_reviews",
+    "_synthetic": true,
+    "url": "https://www.g2.com/compare/brex-vs-ramp",
+    "title": "[FIXTURE] Brex vs Ramp reviews roundup",
+    "snippet": "Aggregated user reviews comparing Brex and Ramp pricing, packaging and competitive positioning. Pricing is the most discussed topic."
+  },
+  {
+    "_role": "vendor_comparison_page",
+    "_synthetic": true,
+    "url": "https://www.brex.com/compare/brex-vs-ramp",
+    "title": "[FIXTURE] Brex vs Ramp: which costs less?",
+    "snippet": "Vendor marketing page comparing total cost of ownership of Brex and Ramp; claims favorable pricing."
+  },
+  {
+    "_role": "community_forum",
+    "_synthetic": true,
+    "url": "https://www.reddit.com/r/ramp/comments/fixture1/new_pricing_at_renewal/",
+    "title": "[FIXTURE] Anyone seeing the new pricing at renewal?",
+    "snippet": "Users compare notes on Ramp pricing after the push up-market into bill pay and procurement."
+  },
+  {
+    "_role": "community_hn",
+    "_synthetic": true,
+    "url": "https://news.ycombinator.com/item?id=900005",
+    "title": "[FIXTURE] Discussion: Ramp push up-market into bill pay and procurement",
+    "snippet": "Commenters debate the competitive effect on Brex and whether the pricing is justified."
+  },
+  {
+    "_role": "first_party_pricing",
+    "_synthetic": true,
+    "url": "https://ramp.com/pricing/",
+    "title": "[FIXTURE] Ramp plans and pricing",
+    "snippet": "Fictional list pricing for Ramp plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_pricing_dup",
+    "_synthetic": true,
+    "url": "https://ramp.com/pricing/?utm_source=newsletter&utm_medium=email",
+    "title": "[FIXTURE] Ramp plans and pricing",
+    "snippet": "Fictional list pricing for Ramp plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_announcement",
+    "_synthetic": true,
+    "url": "https://ramp.com/news/pricing-update/",
+    "title": "[FIXTURE] Ramp announces push up-market into bill pay and procurement",
+    "snippet": "Fixture announcement describing the push up-market into bill pay and procurement and what it means for Brex and other competitors; pricing details are illustrative."
+  },
+  {
+    "_role": "first_party_html_title",
+    "_synthetic": true,
+    "url": "https://support.ramp.com/help/pricing-terms",
+    "title": "[FIXTURE] <b>Pricing</b> terms &amp; renewal FAQ",
+    "snippet": "Existing customers keep current pricing until renewal. Renewal pricing follows the new packaging.<br>"
+  },
+  {
+    "_role": "hts_wire",
+    "_synthetic": true,
+    "url": "https://www.reuters.com/technology/fixture-ramp-pricing/",
+    "title": "[FIXTURE] Ramp push up-market into bill pay and procurement, analysts say",
+    "snippet": "Wire-style summary of the push up-market into bill pay and procurement and analyst views on competitive implications for Brex; pricing figures are illustrative."
+  },
+  {
+    "_role": "hts_syndicated_copy",
+    "_synthetic": true,
+    "url": "https://apnews.com/article/fixture-ramp-pricing",
+    "title": "[FIXTURE] Ramp push up-market into bill pay and procurement: what analysts expect",
+    "snippet": "Wire-style summary of the push up-market into bill pay and procurement and analyst views on competitive implications for Brex; pricing figures are illustrative."
+  },
+  {
+    "_role": "offtopic_primary",
+    "_synthetic": true,
+    "url": "https://catalog.data.gov/dataset/fixture-municipal-water-quality",
+    "title": "[FIXTURE] Municipal water quality measurements",
+    "snippet": "Monthly sampling results for reservoirs."
+  }
+]

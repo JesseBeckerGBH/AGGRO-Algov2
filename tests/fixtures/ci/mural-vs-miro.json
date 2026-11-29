@@ -1,0 +1,86 @@
+[
+  {
+    "_role": "aggregator_wiki",
+    "_synthetic": true,
+    "url": "https://en.wikipedia.org/wiki/Miro",
+    "title": "[FIXTURE] Miro - encyclopedia entry",
+    "snippet": "Background on Miro products; detailed pricing history is only summarized."
+  },
+  {
+    "_role": "aggregator_reviews",
+    "_synthetic": true,
+    "url": "https://www.g2.com/compare/mural-vs-miro",
+    "title": "[FIXTURE] Mural vs Miro reviews roundup",
+    "snippet": "Aggregated user reviews comparing Mural and Miro pricing, packaging and competitive positioning. Pricing is the most discussed topic. Several reviewers say the packaging change does not include features they relied on."
+  },
+  {
+    "_role": "vendor_comparison_page",
+    "_synthetic": true,
+    "url": "https://www.mural.co/compare/mural-vs-miro",
+    "title": "[FIXTURE] Mural vs Miro: which costs less?",
+    "snippet": "Vendor marketing page comparing total cost of ownership of Mural and Miro; claims favorable pricing."
+  },
+  {
+    "_role": "community_forum",
+    "_synthetic": true,
+    "url": "https://www.reddit.com/r/miro/comments/fixture1/new_pricing_at_renewal/",
+    "title": "[FIXTURE] Anyone seeing the new pricing at renewal?",
+    "snippet": "Users compare notes on Miro pricing after the enterprise license repackaging."
+  },
+  {
+    "_role": "community_hn",
+    "_synthetic": true,
+    "url": "https://news.ycombinator.com/item?id=900004",
+    "title": "[FIXTURE] Discussion: Miro enterprise license repackaging",
+    "snippet": "Commenters debate the competitive effect on Mural and whether the pricing is justified."
+  },
+  {
+    "_role": "first_party_pricing",
+    "_synthetic": true,
+    "url": "https://miro.com/pricing/",
+    "title": "[FIXTURE] Miro plans and pricing",
+    "snippet": "Fictional list pricing for Miro plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_pricing_dup",
+    "_synthetic": true,
+    "url": "https://miro.com/pricing/?utm_source=newsletter&utm_medium=email",
+    "title": "[FIXTURE] Miro plans and pricing",
+    "snippet": "Fictional list pricing for Miro plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_announcement",
+    "_synthetic": true,
+    "url": "https://miro.com/news/pricing-update/",
+    "title": "[FIXTURE] Miro announces enterprise license repackaging",
+    "snippet": "Fixture announcement describing the enterprise license repackaging and what it means for Mural and other competitors; pricing details are illustrative."
+  },
+  {
+    "_role": "first_party_html_title",
+    "_synthetic": true,
+    "url": "https://help.miro.com/help/pricing-terms",
+    "title": "[FIXTURE] <b>Pricing</b> terms &amp; renewal FAQ",
+    "snippet": "Existing customers keep current pricing until renewal. Renewal pricing follows the new packaging.<br>"
+  },
+  {
+    "_role": "hts_wire",
+    "_synthetic": true,
+    "url": "https://www.reuters.com/technology/fixture-miro-pricing/",
+    "title": "[FIXTURE] Miro enterprise license repackaging, analysts say",
+    "snippet": "Wire-style summary of the enterprise license repackaging and analyst views on competitive implications for Mural; pricing figures are illustrative."
+  },
+  {
+    "_role": "hts_syndicated_copy",
+    "_synthetic": true,
+    "url": "https://apnews.com/article/fixture-miro-pricing",
+    "title": "[FIXTURE] Miro enterprise license repackaging: what analysts expect",
+    "snippet": "Wire-style summary of the enterprise license repackaging and analyst views on competitive implications for Mural; pricing figures are illustrative."
+  },
+  {
+    "_role": "offtopic_primary",
+    "_synthetic": true,
+    "url": "https://catalog.data.gov/dataset/fixture-municipal-water-quality",
+    "title": "[FIXTURE] Municipal water quality measurements",
+    "snippet": "Monthly sampling results for reservoirs."
+  }
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "_role": "aggregator_wiki",
+    "_synthetic": true,
+    "url": "https://en.wikipedia.org/wiki/Mailchimp",
+    "title": "[FIXTURE] Mailchimp - encyclopedia entry",
+    "snippet": "Background on Mailchimp products; detailed pricing history is only summarized."
+  },
+  {
+    "_role": "aggregator_reviews",
+    "_synthetic": true,
+    "url": "https://www.g2.com/compare/klaviyo-vs-mailchimp",
+    "title": "[FIXTURE] Klaviyo vs Mailchimp reviews roundup",
+    "snippet": "Aggregated user reviews comparing Klaviyo and Mailchimp pricing, packaging and competitive positioning. Pricing is the most discussed topic. Several reviewers say the packaging change does not include features they relied on."
+  },
+  {
+    "_role": "vendor_comparison_page",
+    "_synthetic": true,
+    "url": "https://www.klaviyo.com/compare/klaviyo-vs-mailchimp",
+    "title": "[FIXTURE] Klaviyo vs Mailchimp: which costs less?",
+    "snippet": "Vendor marketing page comparing total cost of ownership of Klaviyo and Mailchimp; claims favorable pricing."
+  },
+  {
+    "_role": "community_forum",
+    "_synthetic": true,
+    "url": "https://www.reddit.com/r/mailchimp/comments/fixture1/new_pricing_at_renewal/",
+    "title": "[FIXTURE] Anyone seeing the new pricing at renewal?",
+    "snippet": "Users compare notes on Mailchimp pricing after the free-tier and contact-based pricing changes."
+  },
+  {
+    "_role": "community_hn",
+    "_synthetic": true,
+    "url": "https://news.ycombinator.com/item?id=900003",
+    "title": "[FIXTURE] Discussion: Mailchimp free-tier and contact-based pricing changes",
+    "snippet": "Commenters debate the competitive effect on Klaviyo and whether the pricing is justified."
+  },
+  {
+    "_role": "first_party_pricing",
+    "_synthetic": true,
+    "url": "https://mailchimp.com/pricing/",
+    "title": "[FIXTURE] Mailchimp plans and pricing",
+    "snippet": "Fictional list pricing for Mailchimp plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_pricing_dup",
+    "_synthetic": true,
+    "url": "https://mailchimp.com/pricing/?utm_source=newsletter&utm_medium=email",
+    "title": "[FIXTURE] Mailchimp plans and pricing",
+    "snippet": "Fictional list pricing for Mailchimp plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_announcement",
+    "_synthetic": true,
+    "url": "https://mailchimp.com/news/pricing-update/",
+    "title": "[FIXTURE] Mailchimp announces free-tier and contact-based pricing changes",
+    "snippet": "Fixture announcement describing the free-tier and contact-based pricing changes and what it means for Klaviyo and other competitors; pricing details are illustrative."
+  },
+  {
+    "_role": "first_party_html_title",
+    "_synthetic": true,
+    "url": "https://help.mailchimp.com/help/pricing-terms",
+    "title": "[FIXTURE] <b>Pricing</b> terms &amp; renewal FAQ",
+    "snippet": "Existing customers keep current pricing until renewal. Renewal pricing follows the new packaging.<br>"
+  },
+  {
+    "_role": "hts_wire",
+    "_synthetic": true,
+    "url": "https://www.reuters.com/technology/fixture-mailchimp-pricing/",
+    "title": "[FIXTURE] Mailchimp free-tier and contact-based pricing changes, analysts say",
+    "snippet": "Wire-style summary of the free-tier and contact-based pricing changes and analyst views on competitive implications for Klaviyo; pricing figures are illustrative."
+  },
+  {
+    "_role": "hts_syndicated_copy",
+    "_synthetic": true,
+    "url": "https://apnews.com/article/fixture-mailchimp-pricing",
+    "title": "[FIXTURE] Mailchimp free-tier and contact-based pricing changes: what analysts expect",
+    "snippet": "Wire-style summary of the free-tier and contact-based pricing changes and analyst views on competitive implications for Klaviyo; pricing figures are illustrative."
+  },
+  {
+    "_role": "offtopic_primary",
+    "_synthetic": true,
+    "url": "https://catalog.data.gov/dataset/fixture-municipal-water-quality",
+    "title": "[FIXTURE] Municipal water quality measurements",
+    "snippet": "Monthly sampling results for reservoirs."
+  }
+]

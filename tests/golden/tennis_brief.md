@@ -16,7 +16,7 @@ Identify predictive features for tennis match outcome that are underused in publ
 
 ## Confidence
 
-medium — no primary-source contradiction retrieved yet.
+medium — a primary or high-trust source is listed under contradictions; review it before relying on the lead finding.
 
 ## Next question
 

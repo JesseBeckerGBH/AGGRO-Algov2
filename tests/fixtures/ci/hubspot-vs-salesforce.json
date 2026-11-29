@@ -1,0 +1,100 @@
+[
+  {
+    "_role": "aggregator_wiki",
+    "_synthetic": true,
+    "url": "https://en.wikipedia.org/wiki/Salesforce",
+    "title": "[FIXTURE] Salesforce - encyclopedia entry",
+    "snippet": "Background on Salesforce products; detailed pricing history is only summarized."
+  },
+  {
+    "_role": "aggregator_reviews",
+    "_synthetic": true,
+    "url": "https://www.g2.com/compare/hubspot-vs-salesforce",
+    "title": "[FIXTURE] HubSpot vs Salesforce reviews roundup",
+    "snippet": "Aggregated user reviews comparing HubSpot and Salesforce pricing, packaging and competitive positioning. Pricing is the most discussed topic."
+  },
+  {
+    "_role": "vendor_comparison_page",
+    "_synthetic": true,
+    "url": "https://www.hubspot.com/compare/hubspot-vs-salesforce",
+    "title": "[FIXTURE] HubSpot vs Salesforce: which costs less?",
+    "snippet": "Vendor marketing page comparing total cost of ownership of HubSpot and Salesforce; claims favorable pricing."
+  },
+  {
+    "_role": "community_forum",
+    "_synthetic": true,
+    "url": "https://www.reddit.com/r/salesforce/comments/fixture1/new_pricing_at_renewal/",
+    "title": "[FIXTURE] Anyone seeing the new pricing at renewal?",
+    "snippet": "Users compare notes on Salesforce pricing after the list price increase and Agentforce repackaging."
+  },
+  {
+    "_role": "community_hn",
+    "_synthetic": true,
+    "url": "https://news.ycombinator.com/item?id=900001",
+    "title": "[FIXTURE] Discussion: Salesforce list price increase and Agentforce repackaging",
+    "snippet": "Commenters debate the competitive effect on HubSpot and whether the pricing is justified."
+  },
+  {
+    "_role": "first_party_pricing",
+    "_synthetic": true,
+    "url": "https://www.salesforce.com/pricing/",
+    "title": "[FIXTURE] Salesforce plans and pricing",
+    "snippet": "Fictional list pricing for Salesforce plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_pricing_dup",
+    "_synthetic": true,
+    "url": "https://www.salesforce.com/pricing/?utm_source=newsletter&utm_medium=email",
+    "title": "[FIXTURE] Salesforce plans and pricing",
+    "snippet": "Fictional list pricing for Salesforce plans, including packaging tiers and add-on pricing, written for the test scenario."
+  },
+  {
+    "_role": "first_party_announcement",
+    "_synthetic": true,
+    "url": "https://www.salesforce.com/news/pricing-update/",
+    "title": "[FIXTURE] Salesforce announces list price increase and Agentforce repackaging",
+    "snippet": "Fixture announcement describing the list price increase and Agentforce repackaging and what it means for HubSpot and other competitors; pricing details are illustrative."
+  },
+  {
+    "_role": "first_party_html_title",
+    "_synthetic": true,
+    "url": "https://help.salesforce.com/help/pricing-terms",
+    "title": "[FIXTURE] <b>Pricing</b> terms &amp; renewal FAQ",
+    "snippet": "Existing customers keep current pricing until renewal. The new packaging does not change contracted prices mid-term.<br>"
+  },
+  {
+    "_role": "hts_wire",
+    "_synthetic": true,
+    "url": "https://www.reuters.com/technology/fixture-salesforce-pricing/",
+    "title": "[FIXTURE] Salesforce list price increase and Agentforce repackaging, analysts say",
+    "snippet": "Wire-style summary of the list price increase and Agentforce repackaging and analyst views on competitive implications for HubSpot; pricing figures are illustrative."
+  },
+  {
+    "_role": "hts_syndicated_copy",
+    "_synthetic": true,
+    "url": "https://apnews.com/article/fixture-salesforce-pricing",
+    "title": "[FIXTURE] Salesforce list price increase and Agentforce repackaging: what analysts expect",
+    "snippet": "Wire-style summary of the list price increase and Agentforce repackaging and analyst views on competitive implications for HubSpot; pricing figures are illustrative."
+  },
+  {
+    "_role": "offtopic_primary",
+    "_synthetic": true,
+    "url": "https://catalog.data.gov/dataset/fixture-municipal-water-quality",
+    "title": "[FIXTURE] Municipal water quality measurements",
+    "snippet": "Monthly sampling results for reservoirs."
+  },
+  {
+    "_role": "first_party_third",
+    "_synthetic": true,
+    "url": "https://www.salesforce.com/product/packaging-overview/",
+    "title": "[FIXTURE] Salesforce packaging overview",
+    "snippet": "Illustrative overview of Salesforce packaging tiers and pricing eligibility."
+  },
+  {
+    "_role": "sec_filing",
+    "_synthetic": true,
+    "url": "https://www.sec.gov/Archives/edgar/data/0000000/fixture-10q.htm",
+    "title": "[FIXTURE] Quarterly filing excerpt: Salesforce pricing and packaging commentary",
+    "snippet": "Illustrative management commentary on pricing actions and packaging changes at Salesforce."
+  }
+]
