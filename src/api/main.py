@@ -5,15 +5,18 @@ Starts the thin API wrapper around the research_os engine.
 
 Run locally::
 
-    uvicorn research_os.api.main:app --reload
-    # or from the repo root with the venv active:
-    .venv/Scripts/uvicorn src.api.main:app --reload --app-dir .
+    python -m uvicorn src.api.main:app --port 8000
+    # then open http://127.0.0.1:8000/docs (interactive) or /api/health
 """
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from research_os.memory import Memory
 
+from .db import get_job_db
 from .routers import briefs, missions
+from .settings import memory_path
 
 app = FastAPI(
     title="AGGRO Competitive Intelligence API",
@@ -40,5 +43,18 @@ app.include_router(briefs.router,   prefix="/api/briefs",   tags=["Briefs"])
 
 
 @app.get("/api/health", tags=["Health"])
-async def health() -> dict:
-    return {"status": "ok", "version": app.version}
+async def health() -> JSONResponse:
+    """Liveness plus a real check that both databases open. Point uptime monitors here."""
+    checks: dict[str, str] = {}
+    for name, opener in (("memory_db", lambda: Memory(memory_path())),
+                         ("jobs_db", get_job_db)):
+        try:
+            with opener():
+                checks[name] = "ok"
+        except Exception as exc:  # noqa: BLE001
+            checks[name] = f"error: {type(exc).__name__}"
+    ok = all(v == "ok" for v in checks.values())
+    return JSONResponse(
+        {"status": "ok" if ok else "degraded", "version": app.version, **checks},
+        status_code=200 if ok else 503,
+    )

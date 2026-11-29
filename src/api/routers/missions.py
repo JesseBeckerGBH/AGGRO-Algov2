@@ -23,7 +23,10 @@ from pydantic import BaseModel, Field
 
 from research_os.memory import Memory
 from research_os.models import Mission
+from research_os.connectors import get_connectors
 from research_os.pipeline import run_mission
+
+from ..settings import memory_path
 
 from ..db import (
     create_job,
@@ -36,8 +39,6 @@ from ..db import (
 )
 
 router = APIRouter()
-
-_MEMORY_PATH = "research-memory.sqlite"
 
 
 def _now() -> str:
@@ -70,8 +71,11 @@ class MissionCreate(BaseModel):
     )
     vocabulary_seed: list[str] = Field(default_factory=list)
     excluded_domains: list[str] = Field(default_factory=list)
-    novelty_requirement: str = Field(default="medium")
-    connector: str = Field(default="fixture", description="brave | perplexity | fixture")
+    novelty_requirement: str = Field(default="medium", pattern="^(low|medium|high)$")
+    connector: str = Field(
+        default="fixture",
+        description="fixture | brave | marginalia (comma-list allowed)",
+    )
 
 
 class JobStatus(BaseModel):
@@ -111,7 +115,7 @@ def _execute_mission(job_id: int, mission: Mission, connector: str) -> None:
     with get_job_db() as db:
         set_job_running(db, job_id, _now())
     try:
-        run_mission(mission, connector=connector)          # writes to research-memory.sqlite
+        run_mission(mission, connector=connector, db_path=memory_path())
         with get_job_db() as db:
             set_job_done(db, job_id, _now())
     except Exception as exc:  # noqa: BLE001
@@ -134,6 +138,11 @@ async def create_mission_run(
     row, and hands off execution to a background task.  Returns immediately
     with status='queued'.
     """
+    try:  # reject unknown connectors now, not as a silent background failure
+        get_connectors(payload.connector)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
     mission_id = payload.id or f"m-{uuid.uuid4().hex[:12]}"
 
     mission = Mission(
@@ -169,7 +178,7 @@ async def create_mission_run(
 @router.get("/", response_model=list[MissionRow])
 async def list_missions() -> list[MissionRow]:
     """List all missions research_os.memory has ever run."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         rows = mem.list_missions()
 
     with get_job_db() as db:
@@ -188,7 +197,7 @@ async def list_missions() -> list[MissionRow]:
                     finished_at=j["finished_at"],
                     error=j["error"],
                 )
-            with Memory(_MEMORY_PATH) as mem2:  # fresh connection; `mem` above is closed
+            with Memory(memory_path()) as mem2:  # fresh connection; `mem` above is closed
                 pending = _pending_reviews(mem2, r["mission_id"])
             result.append(MissionRow(
                 mission_id=r["mission_id"],
@@ -207,7 +216,7 @@ async def list_missions() -> list[MissionRow]:
 @router.get("/{mission_id}", response_model=MissionRow)
 async def get_mission(mission_id: str) -> MissionRow:
     """Single mission with its latest job status."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         row = mem.get_mission_row(mission_id)
         if row:
             pending = _pending_reviews(mem, mission_id)
@@ -246,7 +255,7 @@ async def get_mission(mission_id: str) -> MissionRow:
 @router.get("/{mission_id}/results")
 async def get_mission_results(mission_id: str, limit: int = 20) -> list[dict[str, Any]]:
     """Top-ranked evidence records for a mission, from research_os.memory."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         row = mem.get_mission_row(mission_id)
         if not row:
             raise HTTPException(status_code=404, detail="Mission not found in research memory")

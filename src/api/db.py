@@ -20,7 +20,9 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-_DB_PATH = Path("aggro-jobs.sqlite")
+from .settings import jobs_path
+
+# path comes from settings.jobs_path() (env AGGRO_JOBS_DB)
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -47,7 +49,7 @@ def get_job_db():
         with get_job_db() as db:
             job = create_job(db, ...)
     """
-    conn = sqlite3.connect(str(_DB_PATH), check_same_thread=False)
+    conn = sqlite3.connect(jobs_path(), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.executescript(_SCHEMA)
     conn.commit()

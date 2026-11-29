@@ -49,10 +49,13 @@ class BraveConnector:
         web = (payload.get("web") or {}).get("results") or []
         out: list[Result] = []
         for i, item in enumerate(web[:limit], start=1):
+            url = (item.get("url") or "").strip()
+            if not url:  # a result with no URL cannot be cited
+                continue
             out.append(
                 Result(
-                    title=item.get("title", "").strip(),
-                    url=item.get("url", "").strip(),
+                    title=(item.get("title") or "").strip(),
+                    url=url,
                     snippet=(item.get("description") or "").strip(),
                     connector=self.name,
                     raw_rank=i,

@@ -22,6 +22,7 @@ in the next briefing footer (no_silent_changes).
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -335,8 +336,10 @@ def _dominant_failure_domain(mem, mission_id: str, window: int) -> str | None:
 
 
 def _log_path() -> Path:
-    p = repo_root() / "telemetry"
-    p.mkdir(exist_ok=True)
+    # AGGRO_TELEMETRY_DIR keeps tests and deployments from writing into the repo.
+    override = os.environ.get("AGGRO_TELEMETRY_DIR")
+    p = Path(override) if override else repo_root() / "telemetry"
+    p.mkdir(parents=True, exist_ok=True)
     return p / "adaptation-log.jsonl"
 
 

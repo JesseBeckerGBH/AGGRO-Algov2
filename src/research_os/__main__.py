@@ -24,7 +24,11 @@ for _stream in (sys.stdout, sys.stderr):
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
-    mission = load_mission(args.mission)
+    try:
+        mission = load_mission(args.mission)
+    except (OSError, ValueError) as e:
+        print(f"error: cannot load mission {args.mission}: {e}", file=sys.stderr)
+        return 2
     try:
         out = run_mission(
             mission,
@@ -43,6 +47,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
         return 2
     except LLMError as e:
         print(f"error: LLM synthesis failed: {e}", file=sys.stderr)
+        return 2
+    except ValueError as e:  # unknown connector name, etc.
+        print(f"error: {e}", file=sys.stderr)
         return 2
     print(out.briefing.body)
     print()
@@ -87,6 +94,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
             lines.append(f"  adapt {x['decision']} v{x['version']}: {x['lever']} "
                          f"(q {x['q_before']}->{x['q_after']})")
     print("\n".join(lines), file=sys.stderr)
+    if args.strict and (out.retrieved == 0 or out.briefing.surfaced == 0):
+        print("STRICT: nothing retrieved/surfaced -> exit 3", file=sys.stderr)
+        return 3
     return 0
 
 
@@ -201,6 +211,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--llm-model", default=None, help="override the provider default model")
     run.add_argument("--no-adapt", action="store_true",
                      help="skip the Stage 7 self-annealing cycle this run")
+    run.add_argument("--strict", action="store_true",
+                     help="exit 3 when nothing was retrieved or surfaced (for schedulers); "
+                          "other codes: 2 = bad input/LLM/connector config")
     run.set_defaults(func=_cmd_run)
 
     voc = sub.add_parser("vocab", help="review / promote harvested vocabulary")

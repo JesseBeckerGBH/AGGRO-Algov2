@@ -19,9 +19,9 @@ from pydantic import BaseModel
 
 from research_os.memory import Memory
 
-router = APIRouter()
+from ..settings import memory_path
 
-_MEMORY_PATH = "research-memory.sqlite"
+router = APIRouter()
 
 
 # ---------------------------------------------------------------------------
@@ -65,7 +65,7 @@ class BriefDetail(BriefSummary):
 async def list_briefs(mission_id: str | None = None,
                       limit: int = 50) -> list[BriefSummary]:
     """All briefings, newest first. Optionally filter by mission_id."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         rows = mem.list_briefings(mission_id=mission_id, limit=limit)
 
     return [
@@ -87,7 +87,7 @@ async def list_briefs(mission_id: str | None = None,
 @router.get("/{briefing_id}", response_model=BriefDetail)
 async def get_brief(briefing_id: int) -> BriefDetail:
     """Full briefing with body text and top evidence records."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         brief = mem.get_briefing(briefing_id)
         if not brief:
             raise HTTPException(status_code=404, detail="Briefing not found")
@@ -127,7 +127,7 @@ async def get_brief(briefing_id: int) -> BriefDetail:
 @router.get("/{briefing_id}/export", response_class=PlainTextResponse)
 async def export_brief(briefing_id: int, fmt: str = "md") -> str:
     """Export brief body as plain Markdown or add a thin header for other formats."""
-    with Memory(_MEMORY_PATH) as mem:
+    with Memory(memory_path()) as mem:
         brief = mem.get_briefing(briefing_id)
     if not brief:
         raise HTTPException(status_code=404, detail="Briefing not found")
