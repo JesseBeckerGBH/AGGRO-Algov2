@@ -9,6 +9,8 @@ are stubbed to return None until there is fetched page content to run them on.
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 from .config import source_classes
 from .models import Mission, Result
 
@@ -59,6 +61,12 @@ _DOMAIN_MAP: dict[str, str] = {
 
 _PRIMARY_TLDS = (".gov", ".mil", ".int")
 _SECONDARY_TLDS = (".edu", ".ac.uk", ".edu.au")
+
+# A vendor's own "X vs Y" page is marketing about a competitor, not first-party
+# evidence of anything but the vendor's own claims. Keep it discovery-tier.
+_COMPARISON_MARKERS = (
+    "/compare", "/comparison", "/versus", "/vs/", "-vs-", "/alternatives", "/alternative-to",
+)
 
 _DEFAULT_CLASS = "aggregator"  # unknown domain, plausible article: discovery-tier, never terminal
 
@@ -111,6 +119,9 @@ def classify_one(result: Result, mission: Mission | None = None) -> tuple[str, s
         return _DOMAIN_MAP[reg], "domain_map"
 
     if _is_first_party(reg, mission):
+        path = urlparse(result.url).path.lower()
+        if any(m in path for m in _COMPARISON_MARKERS):
+            return "aggregator", "vendor_comparison_page"
         return "primary", "first_party_domain"
 
     if domain.endswith(_PRIMARY_TLDS):

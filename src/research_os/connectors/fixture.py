@@ -7,6 +7,9 @@ a repeated domain, a near-duplicate, and a low-trust content farm.
 
 from __future__ import annotations
 
+import json
+import os
+
 from ..models import Result
 
 # A realistic mixed-class result set for the example tennis-features mission.
@@ -77,6 +80,12 @@ class FixtureConnector:
     name = "fixture"
 
     def __init__(self, corpus: list[dict] | None = None):
+        # AGGRO_FIXTURE_CORPUS=<json file> swaps the canned corpus (used for the
+        # competitive-intelligence fixtures in tests/fixtures/ci/).
+        path = os.environ.get("AGGRO_FIXTURE_CORPUS")
+        if corpus is None and path:
+            with open(path, "r", encoding="utf-8") as fh:
+                corpus = json.load(fh)
         self._corpus = corpus if corpus is not None else _CORPUS
 
     def search(self, query: str, *, limit: int = 10) -> list[Result]:

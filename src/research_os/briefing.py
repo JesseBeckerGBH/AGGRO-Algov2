@@ -53,12 +53,16 @@ def _is_contradicting(r: Result) -> bool:
     return any(cue in text for cue in _CONTRA_CUES)
 
 
-def _confidence(surfaced: list[Result]) -> tuple[str, str]:
+def _confidence(surfaced: list[Result], contra: list[Result] | None = None) -> tuple[str, str]:
     if not surfaced:
         return "low", "nothing survived reranking"
     strong = sum(1 for r in surfaced if r.source_class in _STRONG_CLASSES)
     share = strong / len(surfaced)
     if share >= 0.5 and len(surfaced) >= 3:
+        if any(r.source_class in _STRONG_CLASSES for r in contra or []):
+            # never claim "no primary-source contradiction" while one is listed above
+            return "medium", ("a primary or high-trust source is listed under contradictions; "
+                              "review it before relying on the lead finding")
         return "medium", "no primary-source contradiction retrieved yet"
     if share >= 0.25:
         return "low", "thin primary coverage; leans on secondary and community"
@@ -143,7 +147,7 @@ def render(mission: Mission, reranked: list[Result], *, top: int = 6,
     lines.append("")
 
     # Confidence
-    level, gap = _confidence(surfaced)
+    level, gap = _confidence(surfaced, contra)
     lines.append("## Confidence\n")
     lines.append(f"{level} — {gap}.\n")
 
