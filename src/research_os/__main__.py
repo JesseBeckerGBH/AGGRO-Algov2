@@ -70,6 +70,13 @@ def _cmd_run(args: argparse.Namespace) -> int:
         + ("   [below 20% floor]" if out.novelty_yield < 0.20 else ""),
         f"  memory: {args.db}",
     ]
+    if out.llm_error:
+        lines.append(f"  llm: DEGRADED ({out.llm_error})")
+    if out.timings:
+        t = out.timings
+        conn_t = ", ".join(f"{k}={v}s" for k, v in t["per_connector_s"].items())
+        lines.append(f"  timing: retrieve {t['retrieve_s']}s ({conn_t}) | brief {t['brief_s']}s "
+                     f"| total {t['total_s']}s")
     if out.new_vocab:
         shown = ", ".join(f'"{t}"' for t in out.new_vocab[:6])
         more = f" (+{len(out.new_vocab) - 6} more)" if len(out.new_vocab) > 6 else ""

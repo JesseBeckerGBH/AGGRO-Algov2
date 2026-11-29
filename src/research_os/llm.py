@@ -64,13 +64,21 @@ def available_provider() -> str | None:
     return None
 
 
+def _timeout() -> float:
+    """Per-request timeout in seconds; LLM_TIMEOUT overrides (a slow model beats a degraded brief)."""
+    try:
+        return max(5.0, float(os.environ.get("LLM_TIMEOUT", "90")))
+    except ValueError:
+        return 90.0
+
+
 def _http_post(url: str, headers: dict[str, str], body: bytes,
                *, retries: int = 3, backoff: float = 1.5) -> dict:
     last: Exception | None = None
     for attempt in range(1, retries + 1):
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=_timeout()) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:500]

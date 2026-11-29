@@ -8,6 +8,7 @@ against the success test in docs/operations/implementation-order.md.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,6 +39,8 @@ class RunOutput:
     adaptation: dict = None  # type: ignore[assignment]
     disconfirming_angle_yield: int = 0
     pending_review: list[dict] = None  # type: ignore[assignment]
+    llm_error: str = ""  # why auto mode fell back to the deterministic brief, if it did
+    timings: dict = None  # type: ignore[assignment]  # seconds: retrieve, brief, total, per-connector
 
 
 def load_mission(path: str | Path) -> Mission:
@@ -60,6 +63,7 @@ def run_mission(
     llm_model: str | None = None,
     adapt: bool = True,
 ) -> RunOutput:
+    _t_start = time.monotonic()
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     conns = get_connectors(connector)
 
@@ -96,16 +100,21 @@ def run_mission(
         mem.upsert_mission(mission, now)
 
         connector_errors: dict[str, tuple[str, str]] = {}
+        conn_seconds: dict[str, float] = {c.name: 0.0 for c in conns}
+        _t_retrieve = time.monotonic()
         for q in queries:
             for conn in conns:
+                _t_conn = time.monotonic()
                 try:
                     hits = conn.search(q.text, limit=limit)
                 except Exception as exc:  # a dead connector must not kill the run
+                    conn_seconds[conn.name] += time.monotonic() - _t_conn
                     connector_errors[conn.name] = (
                         type(exc).__name__, str(exc)[:200]
                     )
                     mem.record_query(mission.id, q, conn.name, now, 0)
                     continue
+                conn_seconds[conn.name] += time.monotonic() - _t_conn
                 for h in hits:
                     h.query_angle = q.angle
                 qid = mem.record_query(mission.id, q, conn.name, now, len(hits))
@@ -115,6 +124,7 @@ def run_mission(
                 collected.extend(hits)
 
         retrieved = len(collected)
+        _retrieve_s = time.monotonic() - _t_retrieve
 
         canonical.enrich(collected)
         deduped = canonical.dedupe(collected)
@@ -164,20 +174,25 @@ def run_mission(
         )
         brief = None
         llm_degraded = False
+        llm_error = ""
+        _t_brief = time.monotonic()
         if mode == "llm":
             try:
                 brief = briefing_mod.synthesize(
                     mission, ordered, provider=llm_provider, model=llm_model, **common
                 )
-            except llm.LLMError:
+            except llm.LLMError as _llm_exc:
                 if brief_mode != "auto":
                     raise  # an explicit --brief llm must fail loudly
+                llm_error = str(_llm_exc)[:200]
                 llm_degraded = True  # auto: an unattended run still gets a brief
         if brief is None:
             brief = briefing_mod.render(mission, ordered, **common)
             if llm_degraded:
                 brief.body += ("\n\n_LLM synthesis was unavailable for this run; "
                                "this is the deterministic brief._")
+
+        _brief_s = time.monotonic() - _t_brief
 
         # persist the deduped+scored set and the briefing
         by_qid: dict[int, list[Result]] = {}
@@ -228,6 +243,10 @@ def run_mission(
         novelty_yield=n_yield, domain_top_share=top_share, new_vocab=new_vocab,
         failures=failures, drift=drift, adaptation=adapt_result,
         disconfirming_angle_yield=d_angle_yield, pending_review=final_pending,
+        llm_error=llm_error,
+        timings={"retrieve_s": round(_retrieve_s, 2), "brief_s": round(_brief_s, 2),
+                 "total_s": round(time.monotonic() - _t_start, 2),
+                 "per_connector_s": {k: round(v, 2) for k, v in conn_seconds.items()}},
     )
 
 

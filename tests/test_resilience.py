@@ -157,3 +157,22 @@ def test_a_rate_limited_connector_degrades_the_run_instead_of_killing_it(tmp_pat
     assert out.retrieved == 0
     assert any(f["failure_class"] == "connector_failure" and "HTTPError" in f["detail"]
                or "429" in f["detail"] for f in out.failures)
+
+
+def test_degraded_run_records_why(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "available_provider", lambda: "gemini")
+    monkeypatch.setattr(briefing_mod, "synthesize", _llm_always_fails)
+    out = run_mission(load_mission(ROOT / "missions" / "example-tennis-features.yaml"),
+                      connector="fixture", db_path=tmp_path / "m.sqlite", brief_mode="auto")
+    assert "synthetic provider outage" in out.llm_error
+
+
+def test_llm_timeout_is_configurable_and_has_a_floor(monkeypatch):
+    monkeypatch.delenv("LLM_TIMEOUT", raising=False)
+    assert llm._timeout() == 90.0
+    monkeypatch.setenv("LLM_TIMEOUT", "150")
+    assert llm._timeout() == 150.0
+    monkeypatch.setenv("LLM_TIMEOUT", "1")
+    assert llm._timeout() == 5.0
+    monkeypatch.setenv("LLM_TIMEOUT", "junk")
+    assert llm._timeout() == 90.0

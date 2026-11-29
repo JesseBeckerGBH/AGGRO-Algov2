@@ -109,3 +109,34 @@ First live batch (2026-11-29, 5 CI missions x 2 cycles, Brave + Gemini, ~80 Brav
   retry counts are not recorded, so the cause is unknown.
 - **Self-annealing proposals queue for approval** (one `query_family_regeneration` appeared on
   the second cycle) and nothing consumes them in an unattended run.
+
+## Autonomous operation (Phase 5)
+
+`scripts/nightly.ps1` runs the five CI missions on Brave with `--brief auto` and appends to
+`C:\Users\Admin\aggro-nightly\` (`runs.jsonl`, `briefs/`, `memory.sqlite`, `nightly.log`,
+`heartbeat.json`). Windows Task Scheduler task **AGGRO-Nightly** runs it Mon/Wed/Fri 02:30, and
+catches up at next login if the PC was off.
+
+```powershell
+# register (once)
+$a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\Users\Admin\projects\AGGRO-Algov2\scripts\nightly.ps1"
+$t = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Wednesday,Friday -At 2:30AM
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+Register-ScheduledTask -TaskName AGGRO-Nightly -Action $a -Trigger $t -Settings $s
+# disable / remove
+Disable-ScheduledTask AGGRO-Nightly ; Unregister-ScheduledTask AGGRO-Nightly -Confirm:$false
+```
+
+- **Heartbeat / monitor:** `python -m research_os.runner --check-heartbeat --out-dir <dir> [--max-age-hours 80]`
+  exits 0 healthy, 1 stale or last batch failed, 2 no heartbeat. Mon/Wed/Fri cadence means the
+  gap can be ~72 h, so use a limit of about 80 h for this schedule (default is 26 h for a nightly one).
+- **Stage timing:** each run prints and records `timing: retrieve / brief / total` and per-connector
+  seconds. Finding: the 94-103 s outliers were Gemini latency (brief_s), not retrieval.
+- **LLM degradation** is now recorded with its reason (`llm_error` in the run record, `llm: DEGRADED` on
+  stderr). `LLM_TIMEOUT` (default 90 s) sets the per-request timeout.
+- **Proposal policy:** only `connector_routing` and `briefing_length_target` auto-apply. Everything
+  that changes ranking or queries waits for `research-os adapt --approve <version>`; a test pins the
+  auto set so widening it is a deliberate change. The batch prints pending proposals.
+- **Cost:** Brave replaced its free tier with $5/month of credit (~1,000 queries), then bills the card.
+  One nightly batch is ~40 queries, so Mon/Wed/Fri is ~520/month. Daily would be ~1,200 and incur charges.
+- **Optional Sentry:** if `SENTRY_DSN` is set and `sentry-sdk` is installed, a failed batch is reported.
