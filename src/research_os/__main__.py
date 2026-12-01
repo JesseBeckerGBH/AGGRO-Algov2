@@ -70,6 +70,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         + ("   [below 20% floor]" if out.novelty_yield < 0.20 else ""),
         f"  memory: {args.db}",
     ]
+    if out.llm_model_used:
+        lines.append(f"  llm: model={out.llm_model_used}")
     if out.llm_error:
         lines.append(f"  llm: DEGRADED ({out.llm_error})")
     if out.timings:

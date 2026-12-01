@@ -64,6 +64,19 @@ def available_provider() -> str | None:
     return None
 
 
+LAST_MODEL = ""  # model that produced the most recent successful synthesize()
+
+_DEFAULT_FALLBACKS = {"gemini": ["gemini-3.5-flash-lite"]}
+
+
+def _fallback_models(provider: str) -> list[str]:
+    """Models tried in order after the primary fails. LLM_FALLBACK_MODELS=a,b overrides ('' disables)."""
+    raw = os.environ.get("LLM_FALLBACK_MODELS")
+    if raw is not None:
+        return [m.strip() for m in raw.split(",") if m.strip()]
+    return list(_DEFAULT_FALLBACKS.get(provider, []))
+
+
 def _timeout() -> float:
     """Per-request timeout in seconds; LLM_TIMEOUT overrides (a slow model beats a degraded brief)."""
     try:
@@ -89,6 +102,8 @@ def _http_post(url: str, headers: dict[str, str], body: bytes,
             raise last
         except (urllib.error.URLError, TimeoutError) as e:
             last = LLMError(str(e))
+            if isinstance(e, TimeoutError) or "timed out" in str(e):
+                raise last  # overloaded, not flaky: let the caller fail over
             if attempt < retries:
                 time.sleep(backoff ** attempt)
                 continue
@@ -188,9 +203,19 @@ def synthesize(
     provider = (provider or os.environ.get("LLM_PROVIDER") or _DEFAULT_PROVIDER).lower()
     if provider not in _DISPATCH:
         raise LLMError(f"unknown LLM_PROVIDER {provider!r} (have: {', '.join(_DISPATCH)})")
+    pinned = model is not None  # an explicit model argument is never silently swapped
     model = model or os.environ.get("LLM_MODEL") or _DEFAULT_MODEL[provider]
     key = _key_for(provider)
     transport = _transport or _http_post
-    return _DISPATCH[provider](
-        model, key, system, user, max_tokens, temperature, transport
-    )
+    chain = [model] if pinned else [model] + [
+        m for m in _fallback_models(provider) if m != model]
+    global LAST_MODEL
+    last: LLMError | None = None
+    for m in chain:
+        try:
+            out = _DISPATCH[provider](m, key, system, user, max_tokens, temperature, transport)
+            LAST_MODEL = m
+            return out
+        except LLMError as e:
+            last = e
+    raise last  # type: ignore[misc]

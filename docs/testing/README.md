@@ -140,3 +140,23 @@ Disable-ScheduledTask AGGRO-Nightly ; Unregister-ScheduledTask AGGRO-Nightly -Co
 - **Cost:** Brave replaced its free tier with $5/month of credit (~1,000 queries), then bills the card.
   One nightly batch is ~40 queries, so Mon/Wed/Fri is ~520/month. Daily would be ~1,200 and incur charges.
 - **Optional Sentry:** if `SENTRY_DSN` is set and `sentry-sdk` is installed, a failed batch is reported.
+
+## Operations report and LLM failover
+
+```powershell
+.\.venv\Scripts\python.exe -m research_os.rollup --out-dir C:\Users\Admin\aggro-nightly --days 14 --write ops-report.md
+```
+
+Computed only from `runs.jsonl`: completion rate, share of briefs the LLM actually wrote, median/p95
+duration split into retrieval vs brief time, per-mission table, pending proposals. Failures and
+fallbacks are reported alongside successes.
+
+First unattended nightly (2026-11-30, 5 missions): 5/5 completed, but only 1/5 briefs came from the
+LLM; the others fell back after Gemini's flash tier timed out or returned 503 (brief time 17-225 s
+vs retrieval 8 s). Direct probes the next day: most flash models 503, `gemini-3.5-flash-lite`
+answered in 1-2 s and wrote a good brief. So:
+
+- `LLM_FALLBACK_MODELS` (comma list; default for Gemini: `gemini-3.5-flash-lite`; empty disables)
+  is tried in order when the primary model fails. An explicit `--llm-model` is never swapped.
+- A read timeout is no longer retried 3x (that was up to ~5 min per mission); it fails over.
+- The model that wrote each brief is recorded as `llm_model` in the run record and shown in the report.

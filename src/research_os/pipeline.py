@@ -39,6 +39,7 @@ class RunOutput:
     adaptation: dict = None  # type: ignore[assignment]
     disconfirming_angle_yield: int = 0
     pending_review: list[dict] = None  # type: ignore[assignment]
+    llm_model_used: str = ""  # model that wrote the brief ('' = deterministic render)
     llm_error: str = ""  # why auto mode fell back to the deterministic brief, if it did
     timings: dict = None  # type: ignore[assignment]  # seconds: retrieve, brief, total, per-connector
 
@@ -175,12 +176,14 @@ def run_mission(
         brief = None
         llm_degraded = False
         llm_error = ""
+        model_used = ""
         _t_brief = time.monotonic()
         if mode == "llm":
             try:
                 brief = briefing_mod.synthesize(
                     mission, ordered, provider=llm_provider, model=llm_model, **common
                 )
+                model_used = llm.LAST_MODEL
             except llm.LLMError as _llm_exc:
                 if brief_mode != "auto":
                     raise  # an explicit --brief llm must fail loudly
@@ -243,7 +246,7 @@ def run_mission(
         novelty_yield=n_yield, domain_top_share=top_share, new_vocab=new_vocab,
         failures=failures, drift=drift, adaptation=adapt_result,
         disconfirming_angle_yield=d_angle_yield, pending_review=final_pending,
-        llm_error=llm_error,
+        llm_error=llm_error, llm_model_used=model_used,
         timings={"retrieve_s": round(_retrieve_s, 2), "brief_s": round(_brief_s, 2),
                  "total_s": round(time.monotonic() - _t_start, 2),
                  "per_connector_s": {k: round(v, 2) for k, v in conn_seconds.items()}},

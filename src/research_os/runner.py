@@ -49,6 +49,9 @@ def parse_run_stats(stderr: str) -> dict:
     if m:
         s["timing"] = {"retrieve_s": float(m[1]), "brief_s": float(m[3]), "total_s": float(m[4]),
                        "per_connector": m[2]}
+    m = re.search(r"llm: model=(\S+)", stderr)
+    if m:
+        s["llm_model"] = m[1]
     m = re.search(r"llm: DEGRADED \((.*)\)", stderr)
     if m:
         s["llm_error"] = m[1]
